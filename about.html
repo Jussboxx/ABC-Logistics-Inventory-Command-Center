@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ABC Logistics — Developer Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0d0f0e; --panel:#131716; --border:#2a2f2d;
+      --amber:#f5a623; --amber-dim:#a06910;
+      --green:#39d98a; --red:#ff4d4d;
+      --text:#c8d0cc; --muted:#5a6460;
+      --mono:'Share Tech Mono',monospace;
+      --sans:'Barlow Condensed',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;
+      background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.02) 39px,rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.02) 39px,rgba(255,255,255,0.02) 40px);}
+
+    /* NAV */
+    nav{background:#0a0c0b;border-bottom:2px solid var(--amber);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;position:sticky;top:0;z-index:100;}
+    .nav-brand{font-family:var(--sans);font-weight:900;font-size:1.3rem;letter-spacing:0.15em;color:var(--amber);text-transform:uppercase;}
+    .nav-brand span{color:var(--text);font-weight:400;}
+    .nav-links{display:flex;}
+    .nav-links a{font-family:var(--sans);font-weight:600;font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:0 1.25rem;height:60px;display:flex;align-items:center;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color 0.2s,border-color 0.2s;}
+    .nav-links a:hover,.nav-links a.active{color:var(--amber);border-color:var(--amber);}
+    .status-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;margin-right:0.5rem;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+    .nav-status{display:flex;align-items:center;font-size:0.75rem;color:var(--muted);}
+
+    /* LAYOUT */
+    .page{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 4rem;}
+    .page-header{margin-bottom:2.5rem;border-left:4px solid var(--amber);padding-left:1rem;}
+    .page-header h1{font-family:var(--sans);font-size:2rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#fff;}
+    .page-header p{font-size:0.8rem;color:var(--muted);margin-top:0.25rem;letter-spacing:0.05em;}
+
+    /* PROFILE GRID */
+    .profile-grid{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start;}
+    .right-col{display:flex;flex-direction:column;gap:1.5rem;}
+
+    /* PANEL */
+    .panel{background:var(--panel);border:1px solid var(--border);}
+    .panel-header{background:#0f1210;border-bottom:1px solid var(--border);padding:0.75rem 1.25rem;font-family:var(--sans);font-weight:700;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:0.5rem;}
+    .panel-header::before{content:'▸';font-size:0.65rem;}
+    .panel-body{padding:1.5rem;}
+
+    /* IDENTITY */
+    .avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem;}
+    .avatar{width:110px;height:110px;border-radius:50%;border:3px solid var(--amber);background:#1a1f1d;display:flex;align-items:center;justify-content:center;font-size:3rem;box-shadow:0 0 24px rgba(245,166,35,0.25);}
+    .dev-name{font-family:var(--sans);font-size:1.5rem;font-weight:900;letter-spacing:0.06em;color:#fff;text-align:center;}
+    .dev-title{font-family:var(--sans);font-size:0.85rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--amber);text-align:center;}
+    .dev-location{font-size:0.75rem;color:var(--muted);text-align:center;letter-spacing:0.05em;margin-top:0.3rem;}
+    .contact-list{display:flex;flex-direction:column;gap:0.65rem;}
+    .contact-item{display:flex;align-items:center;gap:0.75rem;font-size:0.8rem;color:var(--text);}
+    .contact-icon{width:28px;height:28px;background:rgba(245,166,35,0.1);border:1px solid var(--amber-dim);display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;}
+    .contact-item a{color:var(--amber);text-decoration:none;}
+    .contact-item a:hover{text-decoration:underline;}
+    .availability-badge{display:flex;align-items:center;gap:0.5rem;background:rgba(57,217,138,0.08);border:1px solid rgba(57,217,138,0.3);padding:0.6rem 1rem;font-family:var(--sans);font-size:0.8rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--green);margin-top:1.25rem;}
+
+    /* BIO */
+    .bio-text{font-size:0.88rem;line-height:1.75;color:var(--text);margin-bottom:1.5rem;}
+    .bio-text strong{color:var(--amber);font-weight:normal;}
+    .stat-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);margin-top:1.5rem;}
+    .strip-item{padding:1rem;text-align:center;border-right:1px solid var(--border);}
+    .strip-item:last-child{border-right:none;}
+    .strip-val{font-family:var(--sans);font-size:1.8rem;font-weight:700;color:var(--amber);line-height:1;}
+    .strip-label{font-size:0.68rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-top:0.25rem;}
+
+    /* SKILLS */
+    .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;}
+    .skill-tag{background:#0f1210;border:1px solid var(--border);padding:0.45rem 0.75rem;font-family:var(--sans);font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text);text-align:center;transition:border-color 0.2s,color 0.2s;}
+    .skill-tag:hover{border-color:var(--amber);color:var(--amber);}
+
+    /* PROJECTS */
+    .project-list{display:flex;flex-direction:column;gap:1rem;}
+    .project-card{background:#0f1210;border:1px solid var(--border);border-left:3px solid var(--amber-dim);padding:1rem 1.25rem;transition:border-left-color 0.2s;}
+    .project-card:hover{border-left-color:var(--amber);}
+    .project-card-title{font-family:var(--sans);font-size:1rem;font-weight:700;letter-spacing:0.06em;color:#fff;margin-bottom:0.3rem;}
+    .project-card-desc{font-size:0.78rem;color:var(--muted);line-height:1.6;}
+    .project-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.65rem;}
+    .project-tag{font-family:var(--sans);font-size:0.68rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.15rem 0.5rem;border:1px solid var(--border);color:var(--muted);}
+
+    /* FOOTER */
+    footer{border-top:1px solid var(--border);margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.72rem;color:var(--muted);letter-spacing:0.08em;}
+    footer a{color:var(--amber);text-decoration:none;}
+    footer a:hover{text-decoration:underline;}
+
+    @media(max-width:720px){.profile-grid{grid-template-columns:1fr;}.skills-grid{grid-template-columns:repeat(2,1fr);}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">ABC <span>Logistics</span></div>
+  <div class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="about.html" class="active">Developer</a>
+  </div>
+  <div class="nav-status"><span class="status-dot"></span>SYSTEM ONLINE</div>
+</nav>
+
+<main class="page">
+
+  <div class="page-header">
+    <h1>Developer Profile</h1>
+    <p>THE CONSULTANT BEHIND THE COMMAND CENTER</p>
+  </div>
+
+  <div class="profile-grid">
+
+    <div>
+      <div class="panel">
+        <div class="panel-header">Identity</div>
+        <div class="panel-body">
+          <div class="avatar-wrap">
+            <div class="avatar">👤</div>
+            <div>
+              <div class="dev-name">Alex Mercer</div>
+              <div class="dev-title">Logistics Systems Consultant</div>
+              <div class="dev-location">📍 Vancouver, BC &nbsp;·&nbsp; Open to Remote</div>
+            </div>
+          </div>
+          <div class="contact-list">
+            <div class="contact-item"><div class="contact-icon">✉</div><a href="mailto:alex.mercer@devmail.io">alex.mercer@devmail.io</a></div>
+            <div class="contact-item"><div class="contact-icon">📞</div><span>+1 (604) 555-0192</span></div>
+            <div class="contact-item"><div class="contact-icon">💼</div><a href="#">linkedin.com/in/alexmercer</a></div>
+            <div class="contact-item"><div class="contact-icon">🌐</div><a href="#">alexmercer.dev</a></div>
+          </div>
+          <div class="availability-badge"><span class="status-dot" style="margin-right:0;"></span>Available for New Projects</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+
+      <div class="panel">
+        <div class="panel-header">About Me</div>
+        <div class="panel-body">
+          <p class="bio-text">I'm a <strong>full-stack developer and logistics systems consultant</strong> with over 6 years of experience designing and building operational tools for warehouse, supply chain, and fleet management environments. I specialise in turning complex floor-level data into <strong>clean, actionable dashboards</strong> that operations teams can actually use.</p>
+          <p class="bio-text">The <strong>ABC Logistics Inventory Command Center</strong> was built to give Sarah and her team real-time visibility over warehouse stock without relying on clunky spreadsheets or enterprise ERP systems. Every decision — from the persistent localStorage engine to the live Chart.js visualisation — was made with the <strong>floor manager's workflow</strong> in mind.</p>
+          <p class="bio-text" style="margin-bottom:0">If you need a <strong>custom operations dashboard, warehouse tool, or logistics web application</strong>, I'd love to hear from you.</p>
+          <div class="stat-strip">
+            <div class="strip-item"><div class="strip-val">6+</div><div class="strip-label">Years Experience</div></div>
+            <div class="strip-item"><div class="strip-val">40+</div><div class="strip-label">Projects Shipped</div></div>
+            <div class="strip-item"><div class="strip-val">12</div><div class="strip-label">Logistics Clients</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">Technical Skills</div>
+        <div class="panel-body">
+          <div class="skills-grid">
+            <div class="skill-tag">HTML / CSS</div><div class="skill-tag">JavaScript</div><div class="skill-tag">Chart.js</div>
+            <div class="skill-tag">React</div><div class="skill-tag">Node.js</div><div class="skill-tag">SQL</div>
+            <div class="skill-tag">REST APIs</div><div class="skill-tag">Python</div><div class="skill-tag">Git</div>
+            <div class="skill-tag">Figma</div><div class="skill-tag">LocalStorage</div><div class="skill-tag">Responsive UI</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">Featured Projects</div>
+        <div class="panel-body">
+          <div class="project-list">
+            <div class="project-card">
+              <div class="project-card-title">ABC Logistics — Inventory Command Center</div>
+              <div class="project-card-desc">Real-time warehouse inventory dashboard with localStorage persistence, Chart.js visualisation, stock deduction tools, and a consistent multi-page UI. Built for floor manager Sarah at ABC Logistics.</div>
+              <div class="project-tags"><span class="project-tag">HTML</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span><span class="project-tag">Chart.js</span><span class="project-tag">localStorage</span></div>
+            </div>
+            <div class="project-card">
+              <div class="project-card-title">FleetTrack Pro — Driver &amp; Route Monitor</div>
+              <div class="project-card-desc">Live fleet operations dashboard tracking 60+ drivers across regional routes. Integrated with GPS telemetry API and automated delay alerting system.</div>
+              <div class="project-tags"><span class="project-tag">React</span><span class="project-tag">Node.js</span><span class="project-tag">REST API</span><span class="project-tag">Leaflet.js</span></div>
+            </div>
+            <div class="project-card">
+              <div class="project-card-title">PalletIQ — Warehouse Analytics Suite</div>
+              <div class="project-card-desc">Multi-warehouse analytics platform for a national 3PL provider. Features predictive reorder triggers, supplier lead-time tracking, and PDF reporting exports.</div>
+              <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">SQL</span><span class="project-tag">Chart.js</span><span class="project-tag">PDF Export</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  ABC Logistics &mdash; Inventory Command Center &nbsp;|&nbsp;
+  Built by <a href="about.html">Alex Mercer</a> &nbsp;|&nbsp;
+  Data stored locally in your browser
+</footer>
+
+</body>
+</html>

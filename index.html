@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ABC Logistics — Inventory Command Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0d0f0e; --panel:#131716; --border:#2a2f2d;
+      --amber:#f5a623; --amber-dim:#a06910;
+      --green:#39d98a; --red:#ff4d4d;
+      --text:#c8d0cc; --muted:#5a6460;
+      --mono:'Share Tech Mono',monospace;
+      --sans:'Barlow Condensed',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;
+      background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.02) 39px,rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.02) 39px,rgba(255,255,255,0.02) 40px);}
+
+    /* NAV */
+    nav{background:#0a0c0b;border-bottom:2px solid var(--amber);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;position:sticky;top:0;z-index:100;}
+    .nav-brand{font-family:var(--sans);font-weight:900;font-size:1.3rem;letter-spacing:0.15em;color:var(--amber);text-transform:uppercase;}
+    .nav-brand span{color:var(--text);font-weight:400;}
+    .nav-links{display:flex;}
+    .nav-links a{font-family:var(--sans);font-weight:600;font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:0 1.25rem;height:60px;display:flex;align-items:center;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color 0.2s,border-color 0.2s;}
+    .nav-links a:hover,.nav-links a.active{color:var(--amber);border-color:var(--amber);}
+    .status-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;margin-right:0.5rem;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+    .nav-status{display:flex;align-items:center;font-size:0.75rem;color:var(--muted);}
+
+    /* LAYOUT */
+    .page{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem;}
+    .page-header{margin-bottom:2rem;border-left:4px solid var(--amber);padding-left:1rem;}
+    .page-header h1{font-family:var(--sans);font-size:2rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#fff;}
+    .page-header p{font-size:0.8rem;color:var(--muted);margin-top:0.25rem;letter-spacing:0.05em;}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;}
+    .stat-card{background:var(--panel);border:1px solid var(--border);padding:1.25rem 1.5rem;position:relative;overflow:hidden;}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--amber);}
+    .stat-label{font-size:0.7rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:0.5rem;}
+    .stat-value{font-family:var(--sans);font-size:2.2rem;font-weight:700;color:var(--amber);line-height:1;}
+
+    /* CHART */
+    .chart-panel{background:var(--panel);border:1px solid var(--border);margin-bottom:2rem;}
+    .chart-container{position:relative;height:260px;}
+    .chart-empty{display:flex;align-items:center;justify-content:center;height:260px;color:var(--muted);font-size:0.8rem;letter-spacing:0.08em;}
+    .chart-toggle{display:flex;gap:0.5rem;}
+    .chart-toggle button{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--sans);font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.25rem 0.75rem;cursor:pointer;transition:all 0.2s;}
+    .chart-toggle button.active,.chart-toggle button:hover{background:var(--amber);border-color:var(--amber);color:#0a0c0b;}
+
+    /* GRID */
+    .main-grid{display:grid;grid-template-columns:360px 1fr;gap:1.5rem;align-items:start;}
+
+    /* PANEL */
+    .panel{background:var(--panel);border:1px solid var(--border);}
+    .panel-header{background:#0f1210;border-bottom:1px solid var(--border);padding:0.75rem 1.25rem;font-family:var(--sans);font-weight:700;font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:0.5rem;}
+    .panel-header::before{content:'▸';font-size:0.65rem;}
+    .panel-body{padding:1.5rem;}
+
+    /* FORM */
+    .form-group{margin-bottom:1.25rem;}
+    label{display:block;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;}
+    input[type="text"],input[type="number"]{width:100%;background:#0a0c0b;border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:0.95rem;padding:0.7rem 1rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+    input[type="text"]:focus,input[type="number"]:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(245,166,35,0.15);}
+    input::placeholder{color:var(--muted);}
+    .btn{width:100%;padding:0.85rem;background:var(--amber);color:#0a0c0b;font-family:var(--sans);font-size:0.95rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;border:none;cursor:pointer;transition:background 0.2s,transform 0.1s;}
+    .btn:hover{background:#f7b840;}
+    .btn:active{transform:scale(0.98);}
+    .btn-danger{background:transparent;color:var(--red);border:1px solid var(--red);padding:0.3rem 0.65rem;font-family:var(--sans);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:background 0.2s,color 0.2s;}
+    .btn-danger:hover{background:var(--red);color:#fff;}
+
+    /* SELECT */
+    select{width:100%;background:#0a0c0b;border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:0.9rem;padding:0.7rem 1rem;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235a6460' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.9rem center;cursor:pointer;}
+    select:focus{border-color:var(--red);}
+    select option{background:#131716;}
+
+    /* TABLE */
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;font-size:0.9rem;}
+    thead tr{border-bottom:2px solid var(--amber-dim);}
+    th{font-family:var(--sans);font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);padding:0.6rem 1rem;text-align:left;}
+    tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s;animation:rowIn 0.3s ease both;}
+    @keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+    tbody tr:hover{background:rgba(245,166,35,0.04);}
+    td{padding:0.85rem 1rem;vertical-align:middle;}
+    .item-name{color:#fff;}
+    .qty-badge{display:inline-block;background:rgba(245,166,35,0.12);color:var(--amber);border:1px solid var(--amber-dim);padding:0.2rem 0.7rem;font-size:0.85rem;min-width:60px;text-align:center;}
+    .qty-low{background:rgba(255,77,77,0.1);color:var(--red);border-color:rgba(255,77,77,0.4);}
+    .row-num{color:var(--muted);font-size:0.75rem;}
+    .empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:0.85rem;letter-spacing:0.05em;}
+    .empty-state .big{font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.3;}
+
+    /* FLASH */
+    #flash{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#0a0c0b;font-family:var(--sans);font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.75rem 1.5rem;opacity:0;pointer-events:none;transition:opacity 0.3s;z-index:999;}
+    #flash.show{opacity:1;}
+
+    /* FOOTER */
+    footer{border-top:1px solid var(--border);margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.72rem;color:var(--muted);letter-spacing:0.08em;}
+    footer a{color:var(--amber);text-decoration:none;}
+    footer a:hover{text-decoration:underline;}
+
+    @media(max-width:700px){.main-grid{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">ABC <span>Logistics</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="active">Dashboard</a>
+    <a href="about.html">Developer</a>
+  </div>
+  <div class="nav-status"><span class="status-dot"></span>SYSTEM ONLINE</div>
+</nav>
+
+<main class="page">
+
+  <div class="page-header">
+    <h1>Inventory Command Center</h1>
+    <p id="timestamp">WAREHOUSE FLOOR — REAL-TIME TRACKING ACTIVE</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Total SKUs</div><div class="stat-value" id="stat-skus">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Units</div><div class="stat-value" id="stat-units">0</div></div>
+    <div class="stat-card"><div class="stat-label">Low Stock (&lt;10)</div><div class="stat-value" id="stat-low" style="color:var(--red)">0</div></div>
+  </div>
+
+  <div class="chart-panel panel">
+    <div class="panel-header" style="justify-content:space-between;">
+      Inventory Visualization
+      <div class="chart-toggle">
+        <button id="btn-bar" class="active" onclick="setChartType('bar')">Bar</button>
+        <button id="btn-pie" onclick="setChartType('pie')">Pie</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="chart-container">
+        <canvas id="inventoryChart"></canvas>
+        <div class="chart-empty" id="chart-empty" style="display:none">Add items to see the chart</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <div class="panel">
+      <div class="panel-header">Add / Update Item</div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label for="itemName">Item Name</label>
+          <input type="text" id="itemName" placeholder="e.g. Forklift Battery" autocomplete="off"/>
+        </div>
+        <div class="form-group">
+          <label for="itemQty">Quantity</label>
+          <input type="number" id="itemQty" placeholder="e.g. 120" min="0"/>
+        </div>
+        <button class="btn" onclick="addItem()">&#43; LOG ITEM TO INVENTORY</button>
+        <div id="duplicate-msg" style="display:none;margin-top:0.85rem;padding:0.65rem 1rem;font-size:0.75rem;letter-spacing:0.04em;line-height:1.5;border:1px solid rgba(255,77,77,0.5);background:rgba(255,77,77,0.08);color:var(--red);"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header" style="justify-content:space-between;">
+        <span>Live Inventory — <span id="item-count" style="color:var(--text);font-family:var(--mono);letter-spacing:0">0 items</span></span>
+        <button class="btn-danger" id="clear-all-btn" onclick="clearAll()" style="display:none;">⊘ CLEAR ALL</button>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Item Name</th><th>Quantity</th><th>Action</th></tr></thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state">
+            <span class="big">📦</span>
+            No items logged yet.<br/>Use the form to add warehouse items.
+          </div>
+        </div>
+      </div>
+      <div id="remove-stock-section" style="display:none;border-top:1px solid var(--border);">
+        <div class="panel-header" style="background:#100f0d;color:var(--red);border-bottom:1px solid var(--border);">▸ Remove Stock from SKU</div>
+        <div class="panel-body" style="padding:1.25rem 1.5rem;">
+          <div style="display:grid;grid-template-columns:1fr 140px auto;gap:0.75rem;align-items:end;">
+            <div>
+              <label for="removeSkuSelect">Select SKU</label>
+              <select id="removeSkuSelect"><option value="">— choose item —</option></select>
+            </div>
+            <div>
+              <label for="removeQtyInput">Units to Remove</label>
+              <input type="number" id="removeQtyInput" placeholder="e.g. 10" min="1"/>
+            </div>
+            <button class="btn" onclick="removeStock()" style="background:var(--red);color:#fff;white-space:nowrap;padding:0.7rem 1.1rem;width:auto;">− DEDUCT</button>
+          </div>
+          <div id="remove-feedback" style="margin-top:0.6rem;font-size:0.75rem;color:var(--muted);min-height:1rem;letter-spacing:0.05em;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  ABC Logistics &mdash; Inventory Command Center &nbsp;|&nbsp;
+  Built by <a href="about.html">Alex Mercer</a> &nbsp;|&nbsp;
+  Data stored locally in your browser
+</footer>
+
+<div id="flash"></div>
+
+<!-- Chart.js loaded HERE at bottom of body — guarantees it's ready before our script runs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const KEY = 'abc_inventory';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch{return[];}}
+  function save(d){localStorage.setItem(KEY,JSON.stringify(d));}
+
+  let inventoryChart=null, currentChartType='bar';
+  const PAL=['rgba(245,166,35,0.85)','rgba(57,217,138,0.85)','rgba(99,179,237,0.85)','rgba(255,121,198,0.85)','rgba(149,120,255,0.85)','rgba(255,107,107,0.85)','rgba(255,200,80,0.85)','rgba(80,220,200,0.85)'];
+  const PBD=PAL.map(c=>c.replace('0.85','1'));
+
+  function setChartType(type){
+    currentChartType=type;
+    document.getElementById('btn-bar').classList.toggle('active',type==='bar');
+    document.getElementById('btn-pie').classList.toggle('active',type==='pie');
+    updateChart();
+  }
+
+  function updateChart(){
+    const data=load(), canvas=document.getElementById('inventoryChart'), empty=document.getElementById('chart-empty');
+    if(!data.length){canvas.style.display='none';empty.style.display='flex';if(inventoryChart){inventoryChart.destroy();inventoryChart=null;}return;}
+    canvas.style.display='block';empty.style.display='none';
+    const isBar=currentChartType==='bar';
+    if(inventoryChart){inventoryChart.destroy();inventoryChart=null;}
+    inventoryChart=new Chart(canvas,{
+      type:currentChartType,
+      data:{labels:data.map(i=>i.name),datasets:[{label:'Units in Stock',data:data.map(i=>i.qty),backgroundColor:data.map((_,i)=>PAL[i%PAL.length]),borderColor:data.map((_,i)=>PBD[i%PBD.length]),borderWidth:isBar?1:2,borderRadius:isBar?3:0}]},
+      options:{responsive:true,maintainAspectRatio:false,animation:{duration:500},
+        plugins:{
+          legend:{display:!isBar,labels:{color:'#c8d0cc',font:{family:"'Barlow Condensed',sans-serif",size:13,weight:'600'},padding:16,boxWidth:14}},
+          tooltip:{backgroundColor:'#0a0c0b',borderColor:'#2a2f2d',borderWidth:1,titleColor:'#f5a623',bodyColor:'#c8d0cc',padding:12,
+            callbacks:{label:ctx=>isBar?` ${ctx.parsed.y.toLocaleString()} units`:` ${ctx.label}: ${ctx.parsed.toLocaleString()} units`}}
+        },
+        scales:isBar?{
+          x:{ticks:{color:'#5a6460',font:{family:"'Barlow Condensed',sans-serif",size:11},maxRotation:35},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'#2a2f2d'}},
+          y:{beginAtZero:true,ticks:{color:'#5a6460',font:{family:"'Share Tech Mono',monospace",size:11},precision:0},grid:{color:'rgba(255,255,255,0.06)'},border:{color:'#2a2f2d'}}
+        }:{}
+      }
+    });
+  }
+
+  function addItem(){
+    const nameEl=document.getElementById('itemName'),qtyEl=document.getElementById('itemQty'),dupMsg=document.getElementById('duplicate-msg');
+    const name=nameEl.value.trim(),rawQty=qtyEl.value.trim(),qty=parseInt(rawQty,10);
+    dupMsg.style.display='none';
+    if(!name)return shake(nameEl,'Please enter an item name.');
+    if(!/^\d+$/.test(rawQty)||qty<0)return shake(qtyEl,'Quantity must be a whole number (no letters or symbols).');
+    const data=load(),idx=data.findIndex(i=>i.name.toLowerCase()===name.toLowerCase());
+    if(idx>-1){
+      dupMsg.style.display='block';
+      dupMsg.textContent=`⚠ Duplicate item detected — "${data[idx].name}" already exists in inventory.`;
+      nameEl.style.borderColor='var(--red)';nameEl.style.boxShadow='0 0 0 2px rgba(255,77,77,0.25)';
+      setTimeout(()=>{nameEl.style.borderColor='';nameEl.style.boxShadow='';},1200);
+      return;
+    }
+    data.push({name,qty,added:Date.now()});
+    save(data);render();flash('Item Logged');
+    nameEl.value='';qtyEl.value='';dupMsg.style.display='none';nameEl.focus();
+  }
+
+  function removeStock(){
+    const select=document.getElementById('removeSkuSelect'),qtyEl=document.getElementById('removeQtyInput'),feedback=document.getElementById('remove-feedback');
+    const name=select.value,deduct=parseInt(qtyEl.value,10);
+    feedback.textContent='';
+    if(!name){feedback.style.color='var(--red)';feedback.textContent='⚠ Please select a SKU.';return;}
+    if(!/^\d+$/.test(qtyEl.value.trim())||deduct<=0){feedback.style.color='var(--red)';feedback.textContent='⚠ Quantity must be a whole positive number.';return;}
+    const data=load(),idx=data.findIndex(i=>i.name===name);
+    if(idx===-1)return;
+    if(deduct>data[idx].qty){feedback.style.color='var(--red)';feedback.textContent=`⚠ Cannot remove ${deduct} — only ${data[idx].qty} in stock.`;return;}
+    data[idx].qty-=deduct;
+    const remaining=data[idx].qty;
+    if(remaining===0)data.splice(idx,1);
+    save(data);render();qtyEl.value='';
+    flash(`−${deduct} Removed from "${name}"`);
+    feedback.style.color='var(--green)';
+    feedback.textContent=remaining>0?`✔ Removed ${deduct} units. ${remaining} remaining.`:`✔ Removed ${deduct} units. SKU fully depleted & removed.`;
+  }
+
+  function clearAll(){
+    if(!confirm('Remove ALL items from inventory? This cannot be undone.'))return;
+    save([]);render();flash('Inventory Cleared');
+  }
+
+  function deleteItem(name){
+    save(load().filter(i=>i.name!==name));render();flash('Item Removed');
+  }
+
+  function render(){
+    const data=load(),tbody=document.getElementById('inventory-body'),empty=document.getElementById('empty-state');
+    tbody.innerHTML='';
+    empty.style.display=data.length?'none':'block';
+    let totalUnits=0,lowCount=0;
+    data.forEach((item,i)=>{
+      totalUnits+=item.qty;
+      if(item.qty<10)lowCount++;
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td class="row-num">${String(i+1).padStart(2,'0')}</td><td class="item-name">${escHtml(item.name)}</td><td><span class="qty-badge ${item.qty<10?'qty-low':''}">${item.qty}</span></td><td><button class="btn-danger" onclick="deleteItem('${escHtml(item.name).replace(/'/g,"\\'")}')">REMOVE</button></td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('stat-skus').textContent=data.length;
+    document.getElementById('stat-units').textContent=totalUnits.toLocaleString();
+    document.getElementById('stat-low').textContent=lowCount;
+    document.getElementById('item-count').textContent=`${data.length} item${data.length!==1?'s':''}`;
+    document.getElementById('clear-all-btn').style.display=data.length?'inline-block':'none';
+    const section=document.getElementById('remove-stock-section'),select=document.getElementById('removeSkuSelect'),prevVal=select.value;
+    section.style.display=data.length?'block':'none';
+    select.innerHTML='<option value="">— choose item —</option>'+data.map(i=>`<option value="${escHtml(i.name)}"${i.name===prevVal?' selected':''}>${escHtml(i.name)} (${i.qty} units)</option>`).join('');
+    document.getElementById('remove-feedback').textContent='';
+    updateChart();
+  }
+
+  function flash(msg){const el=document.getElementById('flash');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);}
+
+  function shake(el,msg){
+    el.style.borderColor='var(--red)';el.style.boxShadow='0 0 0 2px rgba(255,77,77,0.25)';
+    setTimeout(()=>{el.style.borderColor='';el.style.boxShadow='';},1200);
+    el.focus();
+    if(msg){
+      const id=el.id+'-err';let e=document.getElementById(id);
+      if(!e){e=document.createElement('div');e.id=id;e.style.cssText='color:var(--red);font-size:0.72rem;margin-top:0.3rem;letter-spacing:0.04em;';el.parentNode.appendChild(e);}
+      e.textContent='⚠ '+msg;setTimeout(()=>{if(e)e.textContent='';},3000);
+    }
+  }
+
+  function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(document.activeElement.id==='itemName'||document.activeElement.id==='itemQty'))addItem();});
+
+  function tick(){
+    const el=document.getElementById('timestamp');if(!el)return;
+    const now=new Date();
+    el.textContent=`WAREHOUSE FLOOR — ${now.toLocaleDateString('en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase()}  ·  ${now.toLocaleTimeString()}`;
+  }
+  tick();setInterval(tick,1000);
+
+  render();
+</script>
+</body>
+</html>
